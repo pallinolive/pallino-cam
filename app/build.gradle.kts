@@ -5,7 +5,7 @@ plugins {
 // Firma automatica, solo quando l'APK lo compila GitHub (.github/workflows/apk.yml):
 // il keystore arriva dai "segreti" del repository. Sul PC queste variabili non ci sono
 // e si firma come sempre con Build → Generate Signed App Bundle or APK.
-val keystoreGitHub: String? = System.getenv("B2P_KEYSTORE")
+val keystoreGitHub: String? = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "it.biliardo2p.camera"
@@ -27,9 +27,9 @@ android {
         if (keystoreGitHub != null) {
             create("github") {
                 storeFile = file(keystoreGitHub)
-                storePassword = System.getenv("B2P_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("B2P_KEY_ALIAS")
-                keyPassword = System.getenv("B2P_KEY_PASSWORD")
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
     }

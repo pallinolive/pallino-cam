@@ -2,7 +2,7 @@
 # "Releases" del repository, da dove si scarica anche dal telefono. Si può avviare anche a mano:
 # scheda Actions → "APK" → Run workflow.
 # Servono 4 segreti (Settings → Secrets and variables → Actions):
-#   B2P_KEYSTORE_BASE64 (il file .jks in base64), B2P_KEYSTORE_PASSWORD, B2P_KEY_ALIAS, B2P_KEY_PASSWORD.
+#   KEYSTORE_BASE64 (il file .jks in base64), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 # Senza segreti il lavoro non fallisce: avvisa e salta la compilazione.
 name: APK
 
@@ -26,10 +26,10 @@ jobs:
       - name: Controllo dei segreti
         id: segreti
         env:
-          K: ${{ secrets.B2P_KEYSTORE_BASE64 }}
+          K: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$K" ]; then
-            echo "::warning::Mancano i segreti per la firma (B2P_KEYSTORE_BASE64 e gli altri): APK non compilato."
+            echo "::warning::Mancano i segreti per la firma (KEYSTORE_BASE64 e gli altri): APK non compilato."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -52,16 +52,16 @@ jobs:
       - name: Keystore dai segreti
         if: steps.segreti.outputs.ok == 'true'
         env:
-          K: ${{ secrets.B2P_KEYSTORE_BASE64 }}
-        run: echo "$K" | base64 -d > "$RUNNER_TEMP/b2pcamera.jks"
+          K: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$K" | base64 -d > "$RUNNER_TEMP/firma.jks"
 
       - name: Compila l'APK firmato
         if: steps.segreti.outputs.ok == 'true'
         env:
-          B2P_KEYSTORE: ${{ runner.temp }}/b2pcamera.jks
-          B2P_KEYSTORE_PASSWORD: ${{ secrets.B2P_KEYSTORE_PASSWORD }}
-          B2P_KEY_ALIAS: ${{ secrets.B2P_KEY_ALIAS }}
-          B2P_KEY_PASSWORD: ${{ secrets.B2P_KEY_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/firma.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease

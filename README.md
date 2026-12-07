@@ -114,9 +114,9 @@ anteprima e comandi funzionano. Manca la prova di una diretta vera.
 - **APK automatico**: a ogni modifica su `main` GitHub Actions (`.github/workflows/apk.yml`) compila l'APK firmato e lo mette
   in **Releases** (`v<versionName>`, file `B2PCamera-<versione>.apk`), da scaricare anche dal telefono (con l'accesso a GitHub,
   il repository è privato). Si può avviare a mano: Actions → APK → Run workflow.
-- Firma: 4 segreti in Settings → Secrets and variables → Actions: `B2P_KEYSTORE_BASE64` (il .jks in base64),
-  `B2P_KEYSTORE_PASSWORD`, `B2P_KEY_ALIAS`, `B2P_KEY_PASSWORD`. `app/build.gradle.kts` usa la firma solo se trova
-  la variabile `B2P_KEYSTORE` (cioè su GitHub); sul PC si firma come prima con la procedura guidata.
+- Firma: 4 segreti in Settings → Secrets and variables → Actions: `KEYSTORE_BASE64` (il .jks in base64),
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. `app/build.gradle.kts` usa la firma solo se trova
+  la variabile `KEYSTORE_FILE` (cioè su GitHub); sul PC si firma come prima con la procedura guidata.
 - Per una versione nuova aumentare `versionCode` e `versionName`: con lo stesso versionName l'APK in Releases viene sostituito.
 
 ## Come fare l'APK (installabile senza cavo)
