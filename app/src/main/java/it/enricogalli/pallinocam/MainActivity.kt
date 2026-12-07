@@ -1,6 +1,6 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
-// B2P Camera – versione 26.13.0 (impostazioni in schede)
+// Pallino Cam – versione 26.15.0
 // Una sola schermata: anteprima della fotocamera, pulsanti a destra, cursori in basso (zoom, fuoco, bolla).
 // La parte difficile (codifica video/audio e invio RTMP) la fa la libreria RootEncoder.
 // Altri file: Telecomando.kt (comandi dalla regia), InvioRegia.kt (stato e anteprima verso la regia),

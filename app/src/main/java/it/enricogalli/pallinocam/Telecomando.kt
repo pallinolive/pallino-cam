@@ -1,4 +1,4 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
 // Telecomando: ascolta il nodo "camera" del database Firebase del sito (scritto dal pannello 📺 Onda della regia).
 // Usa lo "streaming REST" di Firebase: una connessione HTTP che resta aperta e riceve una riga

@@ -1,4 +1,4 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
 // Invio verso la regia: lo stato del telefono (in diretta, Mbit/s, batteria, microfono…) e una piccola
 // anteprima JPEG dell'immagine, nel nodo "telefono" del database del sito.

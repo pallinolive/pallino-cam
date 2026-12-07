@@ -1,4 +1,4 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
 // Impostazioni (dalla 26.13.0): una schermata a parte, al posto della vecchia finestra lunga, divisa in schede
 // Diretta · Video · Overlay · Regia · Schermo. Si può tenere anche in verticale, così la tastiera non copre i campi.
@@ -139,7 +139,7 @@ class ImpostazioniActivity : AppCompatActivity() {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(TextView(context).apply { text = "Impostazioni"; textSize = 22f; setTypeface(typeface, Typeface.BOLD) })
-                addView(TextView(context).apply { text = "B2P Camera $versione"; textSize = 12f; alpha = 0.7f })
+                addView(TextView(context).apply { text = "Pallino Cam $versione"; textSize = 12f; alpha = 0.7f })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                 text = "Annulla"; setOnClickListener { setResult(Activity.RESULT_CANCELED); finish() }

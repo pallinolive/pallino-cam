@@ -23,5 +23,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "B2P Camera"
+rootProject.name = "Pallino Cam"
 include(":app")

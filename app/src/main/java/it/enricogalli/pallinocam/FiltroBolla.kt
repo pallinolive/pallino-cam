@@ -1,4 +1,4 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
 // Filtro "bolla": ruota l'immagine della fotocamera di pochi gradi per raddrizzarla quando il telefono
 // è un po' storto, e la ingrandisce quanto basta perché non si vedano gli angoli neri.

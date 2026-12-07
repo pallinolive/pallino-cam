@@ -1,4 +1,4 @@
-# B2P Camera – app Android per le dirette dal telefono
+# Pallino Cam – app Android per le dirette dal telefono (ex B2P Camera)
 
 Versione 26.13.0 (15/11/2026). Prima app del circolo per trasmettere dalla fotocamera del telefono a YouTube o Facebook,
 senza pubblicità né watermark. Uso personale: si installa a mano (APK), non passa dal Play Store.
@@ -6,6 +6,14 @@ senza pubblicità né watermark. Uso personale: si installa a mano (APK), non pa
 **Stato**: 09/11/2026 progetto creato in `C:\Android\B2PCamera` sul PC personale, build riuscita, provata sul telefono:
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
+
+## Novità della 26.15.0 (07/12/2026) – Pallino Cam
+- L'app si chiama **Pallino Cam** (nome scelto per le app neutre: Pallino Live per sito e regia, Pallino Cam per il telefono).
+- `applicationId` e pacchetto Kotlin: **`it.enricogalli.pallinocam`** (prima `it.biliardo2p.camera`; codice in `app/src/main/java/it/enricogalli/pallinocam`).
+  Per Android è un'app nuova: si installa accanto a B2P Camera (che si può disinstallare) e le impostazioni vanno reinserite.
+- Tema `Theme.PallinoCam`, progetto Gradle "Pallino Cam", APK in Releases `PallinoCam-<versione>.apk`.
+- Firma: segreti `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (keystore nuovo o quello di B2P Camera, indifferente).
+- Icona ancora quella vecchia: arriva con il logo definitivo (direzione B "In onda").
 
 ## Novità della 26.14.0 (07/12/2026) – EG Billiards Cam, nuovo database
 - Primo passo verso l'app neutra **EG Billiards Cam** (repository `enricogalli76/eg_billiards_cam`; il vecchio `biliardo2p/b2p-camera` resta come copia).

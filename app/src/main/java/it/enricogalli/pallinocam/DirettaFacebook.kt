@@ -1,4 +1,4 @@
-package it.biliardo2p.camera
+package it.enricogalli.pallinocam
 
 // Diretta Facebook con un tocco (dalla 26.10.0): l'app crea da sola la diretta sul profilo con la Live Video API
 // di Meta, invece di passare da Live Producer. Serve un token utente con il permesso publish_video, generato

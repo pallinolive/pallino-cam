@@ -67,14 +67,14 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           echo "VER=$VER" >> "$GITHUB_ENV"
-          cp app/build/outputs/apk/release/app-release.apk "B2PCamera-$VER.apk"
+          cp app/build/outputs/apk/release/app-release.apk "PallinoCam-$VER.apk"
 
       - name: Copia scaricabile (Actions)
         if: steps.segreti.outputs.ok == 'true'
         uses: actions/upload-artifact@v5
         with:
-          name: B2PCamera-${{ env.VER }}
-          path: B2PCamera-${{ env.VER }}.apk
+          name: PallinoCam-${{ env.VER }}
+          path: PallinoCam-${{ env.VER }}.apk
 
       - name: Pubblica in Releases
         if: steps.segreti.outputs.ok == 'true'
@@ -83,8 +83,8 @@ jobs:
         run: |
           NOTE="$(git log -1 --pretty=%B)"
           if gh release view "v$VER" >/dev/null 2>&1; then
-            gh release upload "v$VER" "B2PCamera-$VER.apk" --clobber
+            gh release upload "v$VER" "PallinoCam-$VER.apk" --clobber
             gh release edit "v$VER" --notes "$NOTE"
           else
-            gh release create "v$VER" "B2PCamera-$VER.apk" --title "B2P Camera $VER" --notes "$NOTE" --target "$GITHUB_SHA"
+            gh release create "v$VER" "PallinoCam-$VER.apk" --title "Pallino Cam $VER" --notes "$NOTE" --target "$GITHUB_SHA"
           fi

@@ -8,17 +8,17 @@ plugins {
 val keystoreGitHub: String? = System.getenv("KEYSTORE_FILE")
 
 android {
-    namespace = "it.biliardo2p.camera"
+    namespace = "it.enricogalli.pallinocam"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "it.biliardo2p.camera"
+        applicationId = "it.enricogalli.pallinocam"
         minSdk = 24
         targetSdk = 37
-        versionCode = 261400   // calendar versioning: AA×10000 + major×100 + minor (vedi README)
-        versionName = "26.14.0"
+        versionCode = 261500   // calendar versioning: AA×10000 + major×100 + minor (vedi README)
+        versionName = "26.15.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
