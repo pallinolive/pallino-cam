@@ -7,6 +7,14 @@ senza pubblicità né watermark. Uso personale: si installa a mano (APK), non pa
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.14.0 (07/12/2026) – EG Billiards Cam, nuovo database
+- Primo passo verso l'app neutra **EG Billiards Cam** (repository `enricogalli76/eg_billiards_cam`; il vecchio `biliardo2p/b2p-camera` resta come copia).
+- Collegata al nuovo progetto Firebase **EG-Biliardo-Live** (comandi dalla regia, anteprima e stato) e agli overlay della nuova regia:
+  `https://enricogalli76.github.io/eg_billiards_regia/?overlay&mini&live` e `...?overlay&riepilogo&live`.
+- Nome dell'app, icona e `applicationId` (`it.biliardo2p.camera`) per ora non cambiano: si aggiorna sopra la versione installata.
+- Sul telefono gli indirizzi dell'overlay salvati restano i vecchi: ⚙ → Overlay → **Predefinito** su entrambi → Salva.
+  L'utente del telefono (⚙ → Regia) va creato nel nuovo progetto Firebase.
+
 ## Novità della 0.7.3 (10/11/2026)
 - Overlay vuoto il 10/11: non era l'app. La gara di prova (data 9/11) era "in corso" solo in regia e non era mai stata pubblicata;
   `?overlay&live` segue solo le gare **pubblicate** in corso, altrimenti quelle in programma da oggi in poi. Dopo aver messo in corso

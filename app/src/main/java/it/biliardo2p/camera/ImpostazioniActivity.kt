@@ -39,8 +39,8 @@ class ImpostazioniActivity : AppCompatActivity() {
         /** Indirizzi predefiniti delle due pagine dell'overlay (fascia e riepilogo), usati anche dalla ripresa. */
         val CHIAVI_OVERLAY = arrayOf("overlay", "overlay2")
         val OVERLAY_PREDEFINITI = arrayOf(
-            "https://biliardo2p.github.io/?overlay&mini&live",
-            "https://biliardo2p.github.io/?overlay&riepilogo&live"
+            "https://enricogalli76.github.io/eg_billiards_regia/?overlay&mini&live",
+            "https://enricogalli76.github.io/eg_billiards_regia/?overlay&riepilogo&live"
         )
         const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo
         private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo")
