@@ -76,20 +76,20 @@ object DirettaFacebook {
      * Titolo proposto: la gara pubblicata in corso (come l'overlay ?live: la più aggiornata),
      * oppure, se non ce n'è, solo la data. prova = segue le gare di prova (spunta in ⚙).
      */
-    fun titoloProposto(indirizzoDb: String, prova: Boolean): String {
+    fun titoloProposto(indirizzoDb: String, prova: Boolean, gara: String = ""): String {
         val oggi = SimpleDateFormat("dd/MM/yyyy", Locale.ITALY).format(Date())
         return try {
             val testo = leggi(URL("$indirizzoDb/indice.json"))
             val indice = if (testo.trim() == "null") JSONObject() else JSONObject(testo)
-            var scelta: JSONObject? = null
-            for (k in indice.keys()) {
+            var scelta: JSONObject? = if (gara.isNotBlank()) indice.optJSONObject(gara) else null   // gara aperta in regia
+            if (scelta == null) for (k in indice.keys()) {
                 val g = indice.optJSONObject(k) ?: continue
                 if (g.optString("stato") != "live") continue
                 val diProva = g.optString("vis") == "prova" || g.optBoolean("prova", false)
                 if (diProva != prova) continue
                 if (scelta == null || g.optLong("aggiornato") > scelta.optLong("aggiornato")) scelta = g
             }
-            val g = scelta ?: return "Biliardo Seconda Passione · $oggi"
+            val g = scelta ?: return "Diretta di biliardo · $oggi"
             val pezzi = mutableListOf<String>()
             val casa = g.optString("casa"); val ospite = g.optString("ospite")
             if (casa.isNotBlank() && ospite.isNotBlank()) {
@@ -100,7 +100,7 @@ object DirettaFacebook {
             pezzi += oggi
             pezzi.joinToString(" · ")
         } catch (e: Exception) {
-            "Biliardo Seconda Passione · $oggi"
+            "Diretta di biliardo · $oggi"
         }
     }
 

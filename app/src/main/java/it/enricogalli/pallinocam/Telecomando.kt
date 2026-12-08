@@ -18,6 +18,8 @@ class Telecomando(
     private val indirizzo: String,
     private val alComando: (JSONObject) -> Unit,   // chiamata dal thread del telecomando
     private val alCollegamento: (Boolean) -> Unit,
+    /** camera/gara: la gara aperta in regia con il pannello Onda (stato, non comando): chiamata alla prima lettura e a ogni cambio. */
+    private val alGara: (String) -> Unit = {},
 ) {
     @Volatile private var attivo = false
 
@@ -45,6 +47,7 @@ class Telecomando(
         var ultimoT = 0L
         var primaLettura = true
         var guarda = 0L
+        var garaVista: String? = null
         while (attivo) {
             try {
                 val c = URL(indirizzo).openConnection() as HttpURLConnection
@@ -75,6 +78,8 @@ class Telecomando(
                             }
                             val g = stato.optLong("guarda", 0)
                             if (g != guarda) { if (!primaLettura) ultimaGuarda = System.currentTimeMillis(); guarda = g }
+                            val gg = stato.optString("gara", "")
+                            if (gg != garaVista) { garaVista = gg; alGara(gg) }
                             val t = stato.optLong("t", 0)
                             if (primaLettura) {
                                 primaLettura = false; ultimoT = t

@@ -64,6 +64,7 @@ class ImpostazioniActivity : AppCompatActivity() {
     private lateinit var spuntaAdatta: CheckBox
     private lateinit var campiOverlay: List<TextInputEditText>
     private lateinit var spuntaProva: CheckBox
+    private lateinit var spuntaSeguiRegia: CheckBox
     private lateinit var campoZoom: TextInputEditText
     private lateinit var spuntaRegia: CheckBox
     private lateinit var campoEmail: TextInputEditText
@@ -207,6 +208,9 @@ class ImpostazioniActivity : AppCompatActivity() {
 
     private fun pannelloOverlay(): View {
         campiOverlay = List(2) { TextInputEditText(this) }
+        spuntaSeguiRegia = CheckBox(this).apply {
+            text = "Segui la gara aperta in regia (consigliato)"; isChecked = pref.getBoolean("seguiRegia", true)
+        }
         spuntaProva = CheckBox(this).apply {
             text = "Segui le gare di prova (aggiunge &prova)"; isChecked = pref.getBoolean("prova", false)
         }
@@ -222,7 +226,8 @@ class ImpostazioniActivity : AppCompatActivity() {
             ),
         )
         return pannello(
-            scheda("Gare seguite", spuntaProva,
+            scheda("Gare seguite", spuntaSeguiRegia, nota("Acceso: gli overlay mostrano la gara aperta nel pannello 📺 Onda della regia " +
+                    "(anche se non è in diretta o è di prova). Spento, o senza regia: la gara in diretta, come prima."), spuntaProva,
                 nota("Acceso per le prove con una gara segnata come prova. “Avvia diretta” dalla regia lo imposta da solo.")),
             pagina(0, "Fascia in basso", "Il mini-overlay del sito con l'incontro in corso."),
             pagina(1, "Riepilogo a tutto schermo", "Compare al posto della fascia con il tasto V del pannello Onda."),
@@ -277,6 +282,7 @@ class ImpostazioniActivity : AppCompatActivity() {
             .putString(CHIAVI_OVERLAY[0], campiOverlay[0].text.toString().trim())
             .putString(CHIAVI_OVERLAY[1], campiOverlay[1].text.toString().trim())
             .putBoolean("prova", spuntaProva.isChecked)
+            .putBoolean("seguiRegia", spuntaSeguiRegia.isChecked)
             .putInt("zoomOverlay", campoZoom.text.toString().toIntOrNull()?.coerceIn(10, 400) ?: 100)
             .putBoolean("telecomando", spuntaRegia.isChecked)
             .putString("email", campoEmail.text.toString().trim())

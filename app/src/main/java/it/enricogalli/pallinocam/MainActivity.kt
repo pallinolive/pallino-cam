@@ -6,6 +6,7 @@ package it.enricogalli.pallinocam
 // Altri file: Telecomando.kt (comandi dalla regia), InvioRegia.kt (stato e anteprima verso la regia),
 // FiltroBolla.kt (raddrizza l'immagine).
 
+import android.net.Uri
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
@@ -437,14 +438,14 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         // Titolo proposto dalla gara pubblicata in corso (in sottofondo: legge il database del sito)
         val prova = pref().getBoolean("prova", false)
         reteFacebook.execute {
-            val t = DirettaFacebook.titoloProposto(indirizzoDb, prova)
+            val t = DirettaFacebook.titoloProposto(indirizzoDb, prova, garaSeguita())
             runOnUiThread { if (campoTitolo.text.toString() == "…") campoTitolo.setText(t) }
         }
         val dialogo = AlertDialog.Builder(this)
             .setTitle("Diretta Facebook")
             .setView(ScrollView(this).apply { addView(contenitore) })
             .setPositiveButton("Vai in diretta") { _, _ ->
-                val titolo = campoTitolo.text.toString().trim().ifEmpty { "Biliardo Seconda Passione" }
+                val titolo = campoTitolo.text.toString().trim().ifEmpty { "Diretta di biliardo" }
                 val tuttiPossonoVedere = gruppo.checkedRadioButtonId == 2002
                 pref().edit().putBoolean("fbPubblica", tuttiPossonoVedere).apply()
                 creaDirettaFacebook(titolo, tuttiPossonoVedere)
@@ -617,13 +618,21 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         }
     }
 
+    /** Gara da seguire negli overlay: quella aperta in regia (camera/gara), se la spunta "Segui la gara della regia" è accesa. */
+    private fun garaSeguita(): String =
+        if (pref().getBoolean("seguiRegia", true)) pref().getString("garaRegia", "") ?: "" else ""
+
     private fun caricaOverlay() {
         val prova = pref().getBoolean("prova", false)
+        val gara = garaSeguita()
+        val live = Regex("([?&])live(?=&|$)")
         // Zoom 100 = come la sorgente Browser 1280×720 di OBS, qualunque sia la qualità
         val scala = pref().getInt("zoomOverlay", 100) * larghezza / 1280
         for (i in pagineOverlay.indices) {
             var indirizzo = pref().getString(chiaviOverlay[i], overlayPredefiniti[i]) ?: ""
-            if (prova && indirizzo.isNotBlank() && !indirizzo.contains("prova")) indirizzo += "&prova"
+            // Con la gara della regia: &gara=<codice> al posto di &live (segue quella gara anche se non è LIVE o è di prova)
+            if (gara.isNotBlank() && live.containsMatchIn(indirizzo)) indirizzo = indirizzo.replace(live, "$1gara=" + Uri.encode(gara))
+            else if (prova && indirizzo.isNotBlank() && !indirizzo.contains("prova")) indirizzo += "&prova"
             pagineOverlay[i].setInitialScale(scala)
             pagineOverlay[i].loadUrl(indirizzo.ifBlank { "about:blank" })
         }
@@ -807,6 +816,11 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         txtRegia.text = "Regia: collegamento…"
         telecomando = Telecomando("$indirizzoDb/camera.json",
             alComando = { c -> runOnUiThread { eseguiComando(c) } },
+            alGara = { g -> runOnUiThread {
+                if (g == (pref().getString("garaRegia", "") ?: "")) return@runOnUiThread
+                pref().edit().putString("garaRegia", g).apply()
+                if (pref().getBoolean("seguiRegia", true)) { caricaOverlay(); orologio.post(statoSubito) }
+            } },
             alCollegamento = { ok -> runOnUiThread {
                 regiaCollegata = ok
                 txtRegia.text = if (ok) "📡 Regia collegata" + (if (invio == null) " (senza anteprima)" else "") else "📡 Regia: non collegata"
@@ -866,7 +880,7 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
                     else {
                         val pub = lv.optBoolean("pub", false)
                         pref().edit().putBoolean("fbPubblica", pub).apply()
-                        creaDirettaFacebook(lv.optString("titolo").ifBlank { "Biliardo Seconda Passione" }, pub)
+                        creaDirettaFacebook(lv.optString("titolo").ifBlank { "Diretta di biliardo" }, pub)
                         "avvio diretta Facebook" + if (pub) " (pubblica)" else " (solo io)"
                     }
                 } else {
@@ -922,6 +936,7 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             .put("rot", angoloBolla.toDouble())
             .put("ael", esposizioneBloccata)
             .put("prova", pref().getBoolean("prova", false))
+            .put("gara", garaSeguita())
             .put("fb", tokenFacebook().isNotEmpty())
             .put("srv", serverPronto())
             .put("dest", if (!stream.isStreaming) "" else if (direttaFacebook != null) "fb" else "srv")

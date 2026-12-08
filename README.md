@@ -7,6 +7,15 @@ senza pubblicità né watermark. Uso personale: si installa a mano (APK), non pa
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.16.0 (08/12/2026) – overlay sulla gara della regia
+- Quando la regia apre il pannello 📺 Onda di una gara scrive `camera/gara` = codice della gara (stato, non comando).
+  Il telefono lo legge (anche alla prima lettura, `alGara` in Telecomando.kt), lo salva (`garaRegia`) e ricarica gli overlay
+  con `&gara=<codice>` al posto di `&live`: segue sempre la gara della regia, anche se non è LIVE o è di prova, e i comandi
+  del pannello (V, N, F…) arrivano alla gara mostrata.
+- ⚙ → Overlay → Gare seguite: spunta **Segui la gara aperta in regia** (predefinita: sì). Spenta: come prima (&live, &prova).
+- Nello stato mandato alla regia c'è `gara`: il pannello Onda scrive "overlay su questa gara" o "overlay su un'altra gara".
+- Titolo proposto per la diretta Facebook: la gara della regia, se c'è; titolo di riserva "Diretta di biliardo".
+
 ## Novità della 26.15.1 (08/12/2026) – icona
 - Icona di Pallino Cam (direzione B "in onda"): bilia rossa dentro l'anello dell'obiettivo, con le onde, su sfondo inchiostro #14181F
   (icona adattiva: `mipmap-*/ic_launcher_foreground.webp` + colore `ic_launcher_background`; icone classiche quadrata e rotonda).
