@@ -7,6 +7,10 @@ senza pubblicità né watermark. Uso personale: si installa a mano (APK), non pa
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.15.1 (08/12/2026) – icona
+- Icona di Pallino Cam (direzione B "in onda"): bilia rossa dentro l'anello dell'obiettivo, con le onde, su sfondo inchiostro #14181F
+  (icona adattiva: `mipmap-*/ic_launcher_foreground.webp` + colore `ic_launcher_background`; icone classiche quadrata e rotonda).
+
 ## Novità della 26.15.0 (07/12/2026) – Pallino Cam
 - Repository: `pallinolive/pallino-cam` (organizzazione GitHub pallinolive). Overlay predefiniti da https://pallinolive.github.io/.
 - L'app si chiama **Pallino Cam** (nome scelto per le app neutre: Pallino Live per sito e regia, Pallino Cam per il telefono).
