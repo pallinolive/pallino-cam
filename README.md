@@ -7,6 +7,10 @@ senza pubblicità né watermark. Uso personale: si installa a mano (APK), non pa
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.16.1 (08/12/2026) – icona definitiva
+- Icona "un oggetto per app" (proposta 1 del canvas): la bilia come obiettivo dentro il corpo di una fotocamera grigia,
+  con il puntino rosso, su sfondo inchiostro. Le altre app: Pallino Live (bilia con le onde, verde) e Pallino Regia (bilia con i cursori, avorio).
+
 ## Novità della 26.16.0 (08/12/2026) – overlay sulla gara della regia
 - Quando la regia apre il pannello 📺 Onda di una gara scrive `camera/gara` = codice della gara (stato, non comando).
   Il telefono lo legge (anche alla prima lettura, `alGara` in Telecomando.kt), lo salva (`garaRegia`) e ricarica gli overlay
