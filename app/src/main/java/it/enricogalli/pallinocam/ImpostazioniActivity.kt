@@ -264,8 +264,7 @@ class ImpostazioniActivity : AppCompatActivity() {
                 addView(nota(w.url.ifBlank { "(nessun indirizzo)" }).apply {
                     maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE; setPadding(0, px(2), 0, 0)
                 })
-                addView(nota(String.format(java.util.Locale.ITALY, "Riquadro %d×%d%% · zoom %d%%",
-                    Math.round(w.l * 100), Math.round(w.a * 100), w.zoom)).apply { setPadding(0, 0, 0, px(2)) })
+                addView(nota(descriviPosizione(w)).apply { setPadding(0, 0, 0, px(2)) })
                 addView(riga(
                     CheckBox(context).apply { text = nomi[0]; isChecked = w.inScena(1); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 1 else w.scene and 2 } },
                     CheckBox(context).apply { text = nomi[1]; isChecked = w.inScena(2); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 2 else w.scene and 1 } },
@@ -290,6 +289,15 @@ class ImpostazioniActivity : AppCompatActivity() {
                 ))
             })
         }
+    }
+
+    /** "Alto a destra · zoom 80%" se il riquadro è una delle posizioni pronte, se no "Riquadro libero, 30% × 15% del video · zoom …". */
+    private fun descriviPosizione(w: Widget): String {
+        fun vicino(a: Float, b: Float) = Math.abs(a - b) < 0.005f
+        val pronta = Scene.POSIZIONI.firstOrNull { (_, p) -> vicino(w.x, p[0]) && vicino(w.y, p[1]) && vicino(w.l, p[2]) && vicino(w.a, p[3]) }?.first
+        val dove = pronta ?: String.format(java.util.Locale.ITALY, "Riquadro libero, %d%% × %d%% del video",
+            Math.round(w.l * 100), Math.round(w.a * 100))
+        return "$dove · zoom ${w.zoom}%"
     }
 
     /** Finestra per aggiungere (w = null) o modificare un widget: nome, indirizzo, zoom. Un widget nuovo va subito nell'editor di posizione. */

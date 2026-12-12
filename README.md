@@ -9,6 +9,9 @@ Questo README è la documentazione tecnica e la storia delle versioni.
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.17.3 (12/12/2026) – posizione a parole
+- ⚙ → Overlay: sotto ogni widget la posizione a parole ("Alto a destra · zoom 80%"), oppure "Riquadro libero, 30% × 15% del video".
+
 ## Novità della 26.17.2 (12/12/2026) – scheda Info
 - Nuova scheda ⚙ → Info: versione, manuale (spostato da Schermo), autore, licenza, privacy.
 - Tema scuro: verde panno più pieno (#3E9E67) con testo scuro sopra; i pulsanti con bordo hanno il testo chiaro.
