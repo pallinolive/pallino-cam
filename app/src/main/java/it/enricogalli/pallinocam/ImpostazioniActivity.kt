@@ -7,8 +7,10 @@ package it.enricogalli.pallinocam
 import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -44,6 +46,7 @@ class ImpostazioniActivity : AppCompatActivity() {
         )
         const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo
         private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo")
+        private const val MANUALE = "https://pallinolive.github.io/manuale-cam.html"
         private val QUALITA = listOf(
             "540" to "540p · 1,2 Mbit/s – rete debole",
             "720" to "720p · 2,5 Mbit/s – consigliata",
@@ -266,6 +269,12 @@ class ImpostazioniActivity : AppCompatActivity() {
                 nota("• Lo schermo resta sempre acceso: se si spegne o si esce dall'app, Android ferma la fotocamera.\n" +
                         "• L'occhio in alto a sinistra (o una pressione lunga sull'anteprima) nasconde o mostra tutti i comandi.\n" +
                         "• In diretta conviene attivare “Non disturbare”.")),
+            scheda("Manuale",
+                nota("Come si usa Pallino Cam, da sola o con la regia di Pallino Live."),
+                bottone("📖 Apri il manuale") {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MANUALE))) }
+                    catch (e: Exception) { Toast.makeText(this, MANUALE, Toast.LENGTH_LONG).show() }
+                }),
         )
     }
 

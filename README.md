@@ -1,11 +1,16 @@
 # Pallino Cam – app Android per le dirette dal telefono (ex B2P Camera)
 
-Versione 26.13.0 (15/11/2026). Prima app del circolo per trasmettere dalla fotocamera del telefono a YouTube o Facebook,
-senza pubblicità né watermark. Uso personale: si installa a mano (APK), non passa dal Play Store.
+App per trasmettere dalla fotocamera del telefono a YouTube, Facebook o RTMP, senza pubblicità né watermark, con pagine web
+come overlay; da sola o comandata dalla regia di Pallino Live. Si installa a mano (APK da Releases), non passa dal Play Store.
+**Manuale d'uso**: https://pallinolive.github.io/manuale-cam.html (file `manuale-cam.html` nel repository del sito, pallinolive/pallinolive.github.io).
+Questo README è la documentazione tecnica e la storia delle versioni.
 
 **Stato**: 09/11/2026 progetto creato in `C:\Android\B2PCamera` sul PC personale, build riuscita, provata sul telefono:
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
+
+## Novità della 26.16.2 (12/12/2026) – manuale
+- ⚙ → Schermo → **Manuale**: pulsante che apre il manuale d'uso nel browser (https://pallinolive.github.io/manuale-cam.html).
 
 ## Novità della 26.16.1 (08/12/2026) – icona definitiva
 - Icona "un oggetto per app" (proposta 1 del canvas): la bilia come obiettivo dentro il corpo di una fotocamera grigia,
