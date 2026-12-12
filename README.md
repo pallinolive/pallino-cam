@@ -9,6 +9,12 @@ Questo README è la documentazione tecnica e la storia delle versioni.
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.17.1 (12/12/2026) – grafica
+- Palette di Pallino al posto del lilla standard: verde panno, inchiostro, avorio (tema chiaro e scuro).
+- Pulsanti più bassi e meno tondi in tutta l'app.
+- Editor del widget: barra compatta (Posizione ▾, − zoom +, Annulla, Fatto) che scende in basso quando il widget sta in alto; mentre si posiziona spariscono pulsanti, cursori e scritte della ripresa.
+- Impostazioni → Overlay: indirizzo su una riga (accorciato nel mezzo), misure su una riga a parte, azioni in due righe da tre (niente più "Duplica" a capo).
+
 ## Novità della 26.17.0 (12/12/2026) – widget e scene
 - Al posto delle due pagine fisse (fascia e riepilogo): **N widget** (Scene.kt) = pagina web con nome, indirizzo, riquadro
   (x, y, l, a in frazioni del video), zoom e scene di appartenenza (bit 1 = Scena 1, bit 2 = Scena 2). Lo stesso indirizzo si può

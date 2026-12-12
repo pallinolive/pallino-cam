@@ -330,7 +330,7 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
     /** Nasconde o mostra pulsanti, cursori e scritte; resta solo l'occhio. Il velo del risparmio schermo è a parte. */
     private fun impostaControlli(nascosti: Boolean) {
         controlliNascosti = nascosti
-        if (!risparmioAttivo) idControlli.forEach { findViewById<View>(it).visibility = if (nascosti) View.INVISIBLE else View.VISIBLE }
+        if (!risparmioAttivo && editor == null) idControlli.forEach { findViewById<View>(it).visibility = if (nascosti) View.INVISIBLE else View.VISIBLE }
         findViewById<MaterialButton>(R.id.btnControlli).setIconResource(if (nascosti) R.drawable.ic_visibility else R.drawable.ic_visibility_off)
     }
 
@@ -749,6 +749,8 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
                 annota(if (salva) "widget “${w.nome}” sistemato" else "posizione annullata")
             })
         editor = ed
+        // Mentre si posiziona, via pulsanti, cursori e scritte: restano solo l'anteprima e l'editor
+        (idControlli + R.id.btnControlli).forEach { findViewById<View>(it).visibility = View.INVISIBLE }
         // Grande e nella stessa posizione dell'anteprima (16:9)
         val lpA = anteprima.layoutParams as FrameLayout.LayoutParams
         radice.addView(ed, FrameLayout.LayoutParams(lpA.width, lpA.height, Gravity.CENTER))
@@ -756,7 +758,12 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
 
     private fun chiudiEditor() {
         editor?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        val eraAperto = editor != null
         editor = null
+        if (eraAperto) {
+            findViewById<View>(R.id.btnControlli).visibility = View.VISIBLE
+            impostaControlli(controlliNascosti)
+        }
         if (inModifica != null) { inModifica = null; applicaScena() }
     }
 

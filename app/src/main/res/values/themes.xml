@@ -1,9 +1,51 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Tema dell'app: palette di Pallino (i colori chiari/scuri sono in values/ e values-night/colors.xml) -->
     <style name="Base.Theme.PallinoCam" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/t_primary</item>
+        <item name="colorOnPrimary">@color/t_on_primary</item>
+        <item name="colorPrimaryContainer">@color/t_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/t_on_primary_container</item>
+        <item name="colorSecondary">@color/t_secondary</item>
+        <item name="colorOnSecondary">@color/t_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/t_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/t_on_secondary_container</item>
+        <item name="colorTertiary">@color/pallino_giallo</item>
+        <item name="android:colorBackground">@color/t_background</item>
+        <item name="colorOnBackground">@color/t_on_background</item>
+        <item name="colorSurface">@color/t_surface</item>
+        <item name="colorOnSurface">@color/t_on_surface</item>
+        <item name="colorSurfaceVariant">@color/t_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/t_on_surface_variant</item>
+        <item name="colorOutline">@color/t_outline</item>
+        <item name="colorAccent">@color/t_primary</item>
+        <item name="materialButtonStyle">@style/Pulsante</item>
+        <item name="materialButtonOutlinedStyle">@style/Pulsante.Bordo</item>
+        <item name="borderlessButtonStyle">@style/Pulsante.Testo</item>
     </style>
 
     <style name="Theme.PallinoCam" parent="Base.Theme.PallinoCam" />
+
+    <!-- Pulsanti più compatti e meno tondi di quelli standard -->
+    <style name="Pulsante" parent="Widget.Material3.Button">
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="Pulsante.Bordo" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="Pulsante.Testo" parent="Widget.Material3.Button.TextButton">
+        <item name="cornerRadius">8dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
 </resources>

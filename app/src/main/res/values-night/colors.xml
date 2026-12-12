@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema scuro -->
+    <color name="t_primary">#7FD6A4</color>
+    <color name="t_on_primary">#003822</color>
+    <color name="t_primary_container">#14513A</color>
+    <color name="t_on_primary_container">#A6F2C4</color>
+    <color name="t_secondary">#B8C8BD</color>
+    <color name="t_on_secondary">#23332A</color>
+    <color name="t_secondary_container">#2C3A31</color>
+    <color name="t_on_secondary_container">#D4E5D9</color>
+    <color name="t_background">#0F1217</color>
+    <color name="t_on_background">#E6E8E3</color>
+    <color name="t_surface">#0F1217</color>
+    <color name="t_on_surface">#E6E8E3</color>
+    <color name="t_surface_variant">#2A2F33</color>
+    <color name="t_on_surface_variant">#C2C7C2</color>
+    <color name="t_outline">#4E5652</color>
+    <color name="t_card">#191E25</color>
+</resources>

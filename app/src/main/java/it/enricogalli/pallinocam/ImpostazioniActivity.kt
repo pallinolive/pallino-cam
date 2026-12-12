@@ -12,6 +12,8 @@ import android.content.SharedPreferences
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.ContextCompat
+import android.text.TextUtils
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -245,28 +247,36 @@ class ImpostazioniActivity : AppCompatActivity() {
         if (widgets.isEmpty()) boxWidget.addView(nota("Nessun widget: l'overlay resta vuoto."))
         val nomi = campiScene.map { it.text.toString().trim() }.mapIndexed { i, n -> n.ifBlank { "Scena ${i + 1}" } }
         widgets.forEachIndexed { i, w ->
+            if (i > 0) boxWidget.addView(View(this).apply {
+                setBackgroundColor(ContextCompat.getColor(context, R.color.t_outline)); alpha = 0.5f
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1)).apply { setMargins(0, px(4), 0, px(4)) })
             boxWidget.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, px(8), 0, px(8))
-                addView(TextView(context).apply { text = w.nome.ifBlank { "(senza nome)" }; textSize = 15f; setTypeface(typeface, Typeface.BOLD) })
-                addView(nota(w.url.ifBlank { "(nessun indirizzo)" } + " · " +
-                        String.format(java.util.Locale.ITALY, "%d×%d%% · zoom %d%%", Math.round(w.l * 100), Math.round(w.a * 100), w.zoom)).apply { maxLines = 2 })
+                setPadding(0, px(6), 0, px(6))
+                addView(TextView(context).apply {
+                    text = w.nome.ifBlank { "(senza nome)" }; textSize = 15f; setTypeface(typeface, Typeface.BOLD)
+                })
+                addView(nota(w.url.ifBlank { "(nessun indirizzo)" }).apply {
+                    maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE; setPadding(0, px(2), 0, 0)
+                })
+                addView(nota(String.format(java.util.Locale.ITALY, "Riquadro %d×%d%% · zoom %d%%",
+                    Math.round(w.l * 100), Math.round(w.a * 100), w.zoom)).apply { setPadding(0, 0, 0, px(2)) })
                 addView(riga(
                     CheckBox(context).apply { text = nomi[0]; isChecked = w.inScena(1); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 1 else w.scene and 2 } },
                     CheckBox(context).apply { text = nomi[1]; isChecked = w.inScena(2); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 2 else w.scene and 1 } },
                 ))
                 addView(riga(
-                    bottone("✎ Modifica") { finestraWidget(w) },
-                    bottone("📐 Posiziona") { salvaTutto(); setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_POSIZIONA, w.id)); finish() },
-                ))
-                addView(riga(
-                    bottone("⧉ Duplica") {
+                    piccolo("✎ Modifica") { finestraWidget(w) },
+                    piccolo("📐 Posiziona") { salvaTutto(); setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_POSIZIONA, w.id)); finish() },
+                    piccolo("⧉ Duplica") {
                         val c = w.copy(id = Scene.nuovoId(), nome = w.nome + " (copia)")
                         widgets.add(i + 1, c); disegnaWidget()
                     },
-                    bottone("▲") { if (i > 0) { widgets.add(i - 1, widgets.removeAt(i)); disegnaWidget() } },
-                    bottone("▼") { if (i < widgets.size - 1) { widgets.add(i + 1, widgets.removeAt(i)); disegnaWidget() } },
-                    bottone("🗑") {
+                ))
+                addView(riga(
+                    piccolo("▲ Su") { if (i > 0) { widgets.add(i - 1, widgets.removeAt(i)); disegnaWidget() } },
+                    piccolo("▼ Giù") { if (i < widgets.size - 1) { widgets.add(i + 1, widgets.removeAt(i)); disegnaWidget() } },
+                    piccolo("🗑 Elimina") {
                         androidx.appcompat.app.AlertDialog.Builder(this@ImpostazioniActivity)
                             .setMessage("Eliminare il widget “${w.nome}”?")
                             .setPositiveButton("Elimina") { _, _ -> widgets.remove(w); disegnaWidget() }
@@ -417,7 +427,10 @@ class ImpostazioniActivity : AppCompatActivity() {
     private fun scheda(titolo: String, vararg viste: View) = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { setMargins(0, px(6), 0, px(6)) }
-        radius = 12 * dp
+        radius = 10 * dp
+        setCardBackgroundColor(ContextCompat.getColor(context, R.color.t_card))
+        strokeColor = ContextCompat.getColor(context, R.color.t_outline); strokeWidth = px(1)
+        cardElevation = 0f
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(14), px(12), px(14), px(12))
@@ -450,13 +463,21 @@ class ImpostazioniActivity : AppCompatActivity() {
 
     private fun riga(vararg viste: View) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
-        viste.forEach { v -> addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(px(2), 0, px(2), 0) }) }
+        viste.forEach { v -> addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(px(2), px(2), px(2), px(2)) }) }
     }
 
     private fun bottone(testo: String, azione: () -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = testo; isAllCaps = false; setOnClickListener { azione() }
         }
+
+    /** Pulsante basso e stretto, per le righe di azioni dei widget (il testo non va mai a capo). */
+    private fun piccolo(testo: String, azione: () -> Unit) = bottone(testo, azione).apply {
+        textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        minHeight = px(36); minimumHeight = px(36)
+        insetTop = 0; insetBottom = 0
+        setPadding(px(4), 0, px(4), 0)
+    }
 
     /** Le tastiere spesso nascondono "Incolla" nei campi password: pulsante apposta. */
     private fun incolla(campo: TextInputEditText) {
