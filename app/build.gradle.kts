@@ -17,8 +17,8 @@ android {
         applicationId = "it.enricogalli.pallinocam"
         minSdk = 24
         targetSdk = 37
-        versionCode = 261701   // calendar versioning: AA×10000 + major×100 + minor (vedi README)
-        versionName = "26.17.1"
+        versionCode = 261702   // calendar versioning: AA×10000 + major×100 + minor (vedi README)
+        versionName = "26.17.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

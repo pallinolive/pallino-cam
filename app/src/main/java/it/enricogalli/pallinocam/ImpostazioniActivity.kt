@@ -19,6 +19,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -47,9 +48,12 @@ class ImpostazioniActivity : AppCompatActivity() {
             "https://pallinolive.github.io/?overlay&riepilogo&live"
         )
         const val EXTRA_POSIZIONA = "posiziona"   // al ritorno: id del widget da sistemare nell'editor sopra l'anteprima
-        const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo
-        private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo")
+        const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo, 5 Info
+        private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo", "Info")
         private const val MANUALE = "https://pallinolive.github.io/manuale-cam.html"
+        private const val PRIVACY = "https://pallinolive.github.io/privacy.html"
+        private const val SITO = "https://pallinolive.github.io/"
+        private const val EMAIL = "e.galli76@gmail.com"
         private val QUALITA = listOf(
             "540" to "540p · 1,2 Mbit/s – rete debole",
             "720" to "720p · 2,5 Mbit/s – consigliata",
@@ -98,6 +102,7 @@ class ImpostazioniActivity : AppCompatActivity() {
         pannelli += pannelloOverlay()
         pannelli += pannelloRegia()
         pannelli += pannelloSchermo()
+        pannelli += pannelloInfo()
         val contenitore = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         pannelli.forEach { contenitore.addView(it) }
         radice.addView(ScrollView(this).apply { addView(contenitore) },
@@ -355,13 +360,7 @@ class ImpostazioniActivity : AppCompatActivity() {
             scheda("Da sapere",
                 nota("• Lo schermo resta sempre acceso: se si spegne o si esce dall'app, Android ferma la fotocamera.\n" +
                         "• L'occhio in alto a sinistra (o una pressione lunga sull'anteprima) nasconde o mostra tutti i comandi.\n" +
-                        "• In diretta conviene attivare “Non disturbare”.")),
-            scheda("Manuale",
-                nota("Come si usa Pallino Cam, da sola o con la regia di Pallino Live."),
-                bottone("📖 Apri il manuale") {
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MANUALE))) }
-                    catch (e: Exception) { Toast.makeText(this, MANUALE, Toast.LENGTH_LONG).show() }
-                }),
+                        "• In diretta conviene attivare “Non disturbare”."))
         )
     }
 
@@ -416,6 +415,34 @@ class ImpostazioniActivity : AppCompatActivity() {
     }
 
     // ---------------- Pezzi dell'interfaccia ----------------
+
+    private fun pannelloInfo(): View {
+        val versione = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
+        return pannello(
+            scheda("Pallino Cam",
+                riga(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) }),
+                nota("Versione $versione\nDirette di biliardo dal telefono su YouTube, Facebook o qualsiasi server RTMP, " +
+                        "con overlay web; da sola o con la regia di Pallino Live.")),
+            scheda("Manuale",
+                nota("Come si usa Pallino Cam, da sola o con la regia di Pallino Live."),
+                bottone("📖 Apri il manuale") { apri(MANUALE) }),
+            scheda("Autore",
+                nota("Enrico Galli"),
+                riga(bottone("✉ Scrivi") { apri("mailto:$EMAIL") }, bottone("🌐 Pallino Live") { apri(SITO) })),
+            scheda("Licenza",
+                nota("© 2026 Enrico Galli. Tutti i diritti riservati."),
+                nota("Usa RootEncoder (Pedro Sánchez), AndroidX e Material Components for Android, distribuiti con licenza Apache 2.0.")),
+            scheda("Privacy",
+                nota("L'app non raccoglie dati per sé: video e audio vanno solo al server di diretta scelto e le impostazioni " +
+                        "restano sul telefono. Anteprima e stato vanno alla regia solo se colleghi l'account in ⚙ → Regia."),
+                bottone("🔒 Informativa sulla privacy") { apri(PRIVACY) }),
+        )
+    }
+
+    private fun apri(indirizzo: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(indirizzo))) }
+        catch (e: Exception) { Toast.makeText(this, indirizzo, Toast.LENGTH_LONG).show() }
+    }
 
     private fun pannello(vararg schede: View) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL

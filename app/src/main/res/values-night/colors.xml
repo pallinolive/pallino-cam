@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tema scuro -->
-    <color name="t_primary">#7FD6A4</color>
-    <color name="t_on_primary">#003822</color>
-    <color name="t_primary_container">#14513A</color>
-    <color name="t_on_primary_container">#A6F2C4</color>
+    <color name="t_primary">#3E9E67</color>
+    <color name="t_on_primary">#08130D</color>
+    <color name="t_primary_container">#1B4D33</color>
+    <color name="t_on_primary_container">#BDE8CC</color>
     <color name="t_secondary">#B8C8BD</color>
     <color name="t_on_secondary">#23332A</color>
     <color name="t_secondary_container">#2C3A31</color>
