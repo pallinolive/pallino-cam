@@ -34,6 +34,7 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -142,9 +143,12 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
     private var angoloBolla = 0f
 
     // --- Overlay web: due pagine una sopra l'altra (fascia e riepilogo), come i due widget di PRISM ---
-    private val chiaviOverlay = ImpostazioniActivity.CHIAVI_OVERLAY
-    private val overlayPredefiniti = ImpostazioniActivity.OVERLAY_PREDEFINITI
-    private val pagineOverlay = ArrayList<WebView>()
+    private lateinit var contenitore: FrameLayout                // i widget, nel loro riquadro; grande come il video
+    private val vistaWidget = LinkedHashMap<String, WebView>()   // id del widget → pagina
+    private var widgets: MutableList<Widget> = mutableListOf()
+    private var scenaInOnda = 0                                  // 0 = overlay spento, 1 = Scena 1, 2 = Scena 2
+    private var inModifica: String? = null                       // widget aperto nell'editor di posizione
+    private var editor: EditorWidget? = null
     private lateinit var filtroOverlay: ViewFilterRender
     private lateinit var fotoOverlay: ImageView
     private val fogli = arrayOfNulls<Bitmap>(2)   // due "fogli" usati a turno
@@ -242,8 +246,9 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
 
         // Overlay pronto PRIMA dell'anteprima, così avviaAnteprima() lo rimette se era acceso
         preparaOverlay()
-        // L'overlay riparte com'era all'ultima chiusura dell'app
-        if (pref().getBoolean("overlayAcceso", false)) impostaOverlay(true)
+        // L'overlay riparte com'era all'ultima chiusura dell'app (scena in onda o spento)
+        impostaScena(pref().getInt("scena", 0), annuncia = false)
+        anteprima16x9()
 
         // L'anteprima parte quando la superficie di disegno è pronta
         anteprima.holder.addCallback(object : SurfaceHolder.Callback {
@@ -275,7 +280,9 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         btnMic.setOnClickListener { impostaMicrofono(microfono.isMuted()) }
         btnCam.setOnClickListener { impostaCamera(!cameraAccesa) }
         btnFuoco.setOnClickListener { impostaFuocoManuale(!fuocoManuale) }
-        btnOverlay.setOnClickListener { impostaOverlay(!overlayAttivo) }
+        // 🏷: tocco = alterna Scena 1 / Scena 2 (da spento riaccende l'ultima), pressione lunga = overlay spento
+        btnOverlay.setOnClickListener { alternaScena() }
+        btnOverlay.setOnLongClickListener { impostaScena(0); true }
         findViewById<Button>(R.id.btnGira).setOnClickListener { giraCamera() }
         btnEsposizione.setOnClickListener { impostaBloccoEsposizione(!esposizioneBloccata) }
         btnEsposizione.setOnLongClickListener { impostaEv(0f); true }
@@ -566,31 +573,24 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         aggiornaPulsanti()
     }
 
-    // ---------------- Overlay web ----------------
+    // ---------------- Overlay web: widget e scene ----------------
     //
-    // 1) Due pagine web invisibili (WebView) grandi come il video, sfondo trasparente.
-    // 2) Dieci volte al secondo le "fotografiamo" su un foglio trasparente (Bitmap), dal thread principale:
-    //    è l'unico da cui una WebView si lascia disegnare.
+    // 1) Ogni widget è una pagina web (WebView) con sfondo trasparente, nel suo riquadro dentro un contenitore
+    //    grande come il video. Il contenitore è attaccato alla finestra (altrimenti le pagine non girano) ma invisibile.
+    // 2) Dieci volte al secondo si "fotografa" il contenitore su un foglio trasparente (Bitmap), dal thread principale:
+    //    è l'unico da cui una WebView si lascia disegnare. Si disegnano solo i widget visibili (quelli della scena in onda).
     // 3) Il filtro ViewFilterRender della libreria stampa quel foglio sopra la fotocamera.
-    // A 1080p le pagine sono 1920×1080 con zoom 150%: stessa impaginazione di OBS (1280×720), testo più nitido.
+    // I widget dell'altra scena restano caricati ma nascosti: il passaggio da una scena all'altra è immediato.
+    // A 1080p il contenitore è 1920×1080 e lo zoom è ×1,5: stessa impaginazione di un video 1280×720, testo più nitido.
 
-    @SuppressLint("SetJavaScriptEnabled")
     private fun preparaOverlay() {
-        for (i in chiaviOverlay.indices) {
-            val pagina = WebView(this).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                setBackgroundColor(Color.TRANSPARENT)
-                setLayerType(View.LAYER_TYPE_SOFTWARE, null)   // serve per poterla copiare nel video
-                webViewClient = WebViewClient()
-                alpha = 0f            // sullo schermo non si vede: si vede solo dentro il video
-                isFocusable = false
-            }
-            // Attaccata alla finestra (altrimenti la pagina non gira), ma dietro a tutto. Misure in pixel veri.
-            findViewById<ViewGroup>(android.R.id.content)
-                .addView(pagina, 0, FrameLayout.LayoutParams(larghezza, altezza))
-            pagineOverlay.add(pagina)
+        contenitore = FrameLayout(this).apply {
+            alpha = 0f            // sullo schermo non si vede: si vede solo dentro il video
+            isFocusable = false
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         }
+        findViewById<ViewGroup>(android.R.id.content)
+            .addView(contenitore, 0, FrameLayout.LayoutParams(larghezza, altezza))
         caricaOverlay()
 
         for (i in fogli.indices) fogli[i] = Bitmap.createBitmap(larghezza, altezza, Bitmap.Config.ARGB_8888)
@@ -612,7 +612,7 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             val bmp = fogli[foglio] ?: return
             val tela = Canvas(bmp)
             tela.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-            pagineOverlay.forEach { it.draw(tela) }   // prima la fascia, sopra il riepilogo
+            contenitore.draw(tela)   // i widget nell'ordine dell'elenco: l'ultimo sta sopra
             fotoOverlay.setImageBitmap(bmp)
             orologio.postDelayed(this, 100)
         }
@@ -622,27 +622,64 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
     private fun garaSeguita(): String =
         if (pref().getBoolean("seguiRegia", true)) pref().getString("garaRegia", "") ?: "" else ""
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun nuovaPagina() = WebView(this).apply {
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        setBackgroundColor(Color.TRANSPARENT)
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)   // serve per poterla copiare nel video
+        webViewClient = WebViewClient()
+        isFocusable = false
+    }
+
+    /** Rilegge widget e impostazioni: crea, sposta, ricarica o toglie le pagine. Le pagine già caricate con lo stesso indirizzo non si ricaricano. */
     private fun caricaOverlay() {
+        widgets = Scene.carica(pref())
         val prova = pref().getBoolean("prova", false)
         val gara = garaSeguita()
-        val live = Regex("([?&])live(?=&|$)")
-        // Zoom 100 = come la sorgente Browser 1280×720 di OBS, qualunque sia la qualità
-        val scala = pref().getInt("zoomOverlay", 100) * larghezza / 1280
-        for (i in pagineOverlay.indices) {
-            var indirizzo = pref().getString(chiaviOverlay[i], overlayPredefiniti[i]) ?: ""
-            // Con la gara della regia: &gara=<codice> al posto di &live (segue quella gara anche se non è LIVE o è di prova)
-            if (gara.isNotBlank() && live.containsMatchIn(indirizzo)) indirizzo = indirizzo.replace(live, "$1gara=" + Uri.encode(gara))
-            else if (prova && indirizzo.isNotBlank() && !indirizzo.contains("prova")) indirizzo += "&prova"
-            pagineOverlay[i].setInitialScale(scala)
-            pagineOverlay[i].loadUrl(indirizzo.ifBlank { "about:blank" })
+        // pagine di widget eliminati
+        val ids = widgets.map { it.id }.toSet()
+        vistaWidget.keys.filter { it !in ids }.forEach { id ->
+            vistaWidget.remove(id)?.let { contenitore.removeView(it); it.destroy() }
+        }
+        widgets.forEachIndexed { ordine, w ->
+            val pagina = vistaWidget.getOrPut(w.id) { nuovaPagina() }
+            if (pagina.parent == null) contenitore.addView(pagina)
+            pagina.z = ordine.toFloat()   // ordine dell'elenco: l'ultimo sta sopra
+            posiziona(w, pagina)
+            val indirizzo = Scene.indirizzo(w.url, gara, prova)
+            val chiave = indirizzo + "|" + w.zoom
+            if (pagina.tag != chiave) {
+                pagina.tag = chiave
+                // Zoom 100 = come la sorgente Browser 1280×720 di OBS, qualunque sia la qualità
+                pagina.setInitialScale(w.zoom * larghezza / 1280)
+                if (Scene.eImmagine(w.url)) pagina.loadDataWithBaseURL(null, Scene.paginaImmagine(w.url), "text/html", "utf-8", null)
+                else pagina.loadUrl(indirizzo)
+            }
+        }
+        applicaScena()
+    }
+
+    /** Riquadro del widget in pixel del video. */
+    private fun posiziona(w: Widget, pagina: WebView) {
+        pagina.layoutParams = FrameLayout.LayoutParams((w.l * larghezza).toInt().coerceAtLeast(1), (w.a * altezza).toInt().coerceAtLeast(1)).apply {
+            gravity = Gravity.TOP or Gravity.START
+            leftMargin = (w.x * larghezza).toInt(); topMargin = (w.y * altezza).toInt()
         }
     }
 
-    private fun impostaOverlay(acceso: Boolean) {
+    /** Mostra i widget della scena in onda (e quello nell'editor); accende o spegne il filtro dell'overlay. */
+    private fun applicaScena() {
+        widgets.forEach { w ->
+            vistaWidget[w.id]?.visibility = if (w.id == inModifica || w.inScena(scenaInOnda)) View.VISIBLE else View.INVISIBLE
+        }
+        attivaFiltro(scenaInOnda != 0 || inModifica != null)
+    }
+
+    private fun attivaFiltro(acceso: Boolean) {
         if (acceso == overlayAttivo) return
         val gl = stream.getGlInterface()
         overlayAttivo = acceso
-        pref().edit().putBoolean("overlayAcceso", acceso).apply()
         // Con il motore grafico spento i filtri non ci sono: li rimette avviaAnteprima()
         if (!acceso) {
             orologio.removeCallbacks(fotografa)
@@ -653,6 +690,74 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             if (gl.isRunning()) gl.addFilter(filtroOverlay)
         }
         aggiornaPulsanti()
+    }
+
+    /** Scena in onda: 0 = overlay spento, 1 o 2. */
+    private fun impostaScena(n: Int, annuncia: Boolean = true) {
+        val nuova = n.coerceIn(0, 2)
+        scenaInOnda = nuova
+        val e = pref().edit().putInt("scena", nuova)
+        if (nuova != 0) e.putInt("ultimaScena", nuova)
+        e.apply()
+        applicaScena()
+        if (annuncia) annota(if (nuova == 0) "overlay spento" else "in onda: " + Scene.nomi(pref())[nuova - 1])
+        if (pronto) orologio.post(statoSubito)
+    }
+
+    /** 🏷 e comando V della regia: Scena 1 ↔ Scena 2; da spento riaccende l'ultima. */
+    private fun alternaScena() =
+        impostaScena(if (scenaInOnda == 0) pref().getInt("ultimaScena", 1) else 3 - scenaInOnda)
+
+    /** Vecchio comando "ov" (overlay acceso/spento): acceso = l'ultima scena. */
+    private fun impostaOverlay(acceso: Boolean) =
+        impostaScena(if (acceso) (if (scenaInOnda != 0) scenaInOnda else pref().getInt("ultimaScena", 1)) else 0)
+
+    /**
+     * L'anteprima occupa il più grande rettangolo 16:9 dello schermo (bande nere ai lati sui telefoni più lunghi):
+     * così quello che si vede è esattamente il video, e l'editor dei widget sa dove disegnare.
+     */
+    private fun anteprima16x9() {
+        val radice = anteprima.parent as View
+        radice.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ ->
+            val W = r - l; val H = b - t
+            if (W <= 0 || H <= 0) return@addOnLayoutChangeListener
+            val (w, h) = if (W * 9 > H * 16) Pair(H * 16 / 9, H) else Pair(W, W * 9 / 16)
+            val lp = anteprima.layoutParams as FrameLayout.LayoutParams
+            if (lp.width != w || lp.height != h || lp.gravity != Gravity.CENTER) {
+                anteprima.post { anteprima.layoutParams = FrameLayout.LayoutParams(w, h, Gravity.CENTER) }
+            }
+        }
+    }
+
+    /** Apre l'editor di posizione e misure del widget sopra l'anteprima. */
+    private fun apriEditor(id: String) {
+        val w = widgets.firstOrNull { it.id == id } ?: return
+        chiudiEditor()
+        inModifica = id
+        applicaScena()
+        val radice = anteprima.parent as ViewGroup
+        val ed = EditorWidget(this, w,
+            alCambio = { cambiato -> vistaWidget[cambiato.id]?.let { pag ->
+                posiziona(cambiato, pag)
+                val chiave = Scene.indirizzo(cambiato.url, garaSeguita(), pref().getBoolean("prova", false)) + "|" + cambiato.zoom
+                if (pag.tag != chiave) { pag.tag = chiave; pag.setInitialScale(cambiato.zoom * larghezza / 1280); pag.reload() }
+            } },
+            allaFine = { salva ->
+                if (salva) Scene.salva(pref(), widgets)
+                chiudiEditor()
+                if (!salva) caricaOverlay()
+                annota(if (salva) "widget “${w.nome}” sistemato" else "posizione annullata")
+            })
+        editor = ed
+        // Grande e nella stessa posizione dell'anteprima (16:9)
+        val lpA = anteprima.layoutParams as FrameLayout.LayoutParams
+        radice.addView(ed, FrameLayout.LayoutParams(lpA.width, lpA.height, Gravity.CENTER))
+    }
+
+    private fun chiudiEditor() {
+        editor?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        editor = null
+        if (inModifica != null) { inModifica = null; applicaScena() }
     }
 
     // ---------------- Zoom e messa a fuoco ----------------
@@ -849,6 +954,11 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             "mic" -> { impostaMicrofono(c.optBoolean("mic", true)); if (c.optBoolean("mic", true)) "microfono acceso" else "microfono spento" }
             "cam" -> { impostaCamera(c.optBoolean("cam", true)); if (c.optBoolean("cam", true)) "immagine accesa" else "immagine nera" }
             "ov" -> { impostaOverlay(c.optBoolean("ov", false)); if (c.optBoolean("ov", false)) "overlay acceso" else "overlay spento" }
+            "scena" -> {
+                val n = c.optInt("scena", 0)
+                impostaScena(n, annuncia = false)
+                if (n == 0) "overlay spento" else "in onda: " + Scene.nomi(pref())[n.coerceIn(1, 2) - 1]
+            }
             "af" -> { impostaFuocoManuale(!c.optBoolean("af", true)); if (fuocoManuale) "fuoco manuale" else "fuoco automatico" }
             "fuoco" -> {
                 barFuoco.progress = c.optInt("fuoco", 0).coerceIn(0, 100)
@@ -930,6 +1040,8 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             .put("mic", !microfono.isMuted())
             .put("cam", cameraAccesa)
             .put("ov", overlayAttivo)
+            .put("scena", scenaInOnda)
+            .put("sceneNomi", org.json.JSONArray(Scene.nomi(pref()).toList()))
             .put("af", !fuocoManuale)
             .put("zoom", barZoom.progress)
             .put("fuoco", barFuoco.progress)
@@ -989,6 +1101,8 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
         if (!pref().getBoolean("adatta", true) && stream.isStreaming) stream.setVideoBitrateOnFly(qualita.bitrate)
         caricaOverlay()
         avviaCollegamenti()
+        // "Posiziona" o un widget nuovo in ⚙ → Overlay: si apre l'editor sopra l'anteprima
+        esito.data?.getStringExtra(ImpostazioniActivity.EXTRA_POSIZIONA)?.let { id -> orologio.postDelayed({ apriEditor(id) }, 300) }
     }
 
     // ---------------- Aspetto dei pulsanti ----------------
@@ -1097,6 +1211,6 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
             if (stream.isStreaming) stream.stopStream()
             stream.release()
         }
-        pagineOverlay.forEach { it.destroy() }
+        vistaWidget.values.forEach { it.destroy() }
     }
 }

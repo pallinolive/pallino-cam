@@ -9,6 +9,21 @@ Questo README è la documentazione tecnica e la storia delle versioni.
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
 
+## Novità della 26.17.0 (12/12/2026) – widget e scene
+- Al posto delle due pagine fisse (fascia e riepilogo): **N widget** (Scene.kt) = pagina web con nome, indirizzo, riquadro
+  (x, y, l, a in frazioni del video), zoom e scene di appartenenza (bit 1 = Scena 1, bit 2 = Scena 2). Lo stesso indirizzo si può
+  caricare più volte. Un indirizzo d'immagine (.png, .jpg, .svg…) viene mostrato come immagine che riempie il riquadro.
+- **Due scene** (nomi in ⚙), in onda una sola o nessuna (pref `scena` 0/1/2, `ultimaScena`). 🏷: tocco = alterna Scena 1/2
+  (da spento riaccende l'ultima), pressione lunga = spento. Dalla regia: comando `scena` (0/1/2) nel nodo camera; il vecchio `ov` vale ancora.
+- Rendering: un solo contenitore FrameLayout grande come il video con le WebView dei widget nel loro riquadro; si fotografa il contenitore
+  (una foto sola). I widget dell'altra scena restano caricati ma INVISIBLE. Ordine dell'elenco = ordine di sovrapposizione (z).
+- **Editor di posizione** (EditorWidget.kt) sopra l'anteprima: trascina, quadratino in basso a destra per ridimensionare, posizioni pronte,
+  zoom −/+, Annulla/Fatto. Si apre aggiungendo un widget o con 📐 Posiziona in ⚙ → Overlay (EXTRA_POSIZIONA al ritorno da ⚙).
+- L'anteprima ora occupa il più grande rettangolo **16:9** dello schermo (bande nere ai lati sui telefoni più lunghi): è esattamente il video.
+- Indirizzi: `{gara}` = gara seguita; le pagine overlay di Pallino Live ricevono `&fisso` (restano visibili: decide la scena).
+- Prima apertura: le due pagine di prima diventano i widget "Fascia" (Scena 1) e "Riepilogo" (Scena 2), a tutto schermo.
+- Stato verso la regia: `scena` e `sceneNomi`.
+
 ## Novità della 26.16.2 (12/12/2026) – manuale
 - ⚙ → Schermo → **Manuale**: pulsante che apre il manuale d'uso nel browser (https://pallinolive.github.io/manuale-cam.html).
 

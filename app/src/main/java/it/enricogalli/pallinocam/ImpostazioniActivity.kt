@@ -44,6 +44,7 @@ class ImpostazioniActivity : AppCompatActivity() {
             "https://pallinolive.github.io/?overlay&mini&live",
             "https://pallinolive.github.io/?overlay&riepilogo&live"
         )
+        const val EXTRA_POSIZIONA = "posiziona"   // al ritorno: id del widget da sistemare nell'editor sopra l'anteprima
         const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo
         private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo")
         private const val MANUALE = "https://pallinolive.github.io/manuale-cam.html"
@@ -65,10 +66,11 @@ class ImpostazioniActivity : AppCompatActivity() {
     private lateinit var campoChiave: TextInputEditText
     private lateinit var gruppoQualita: RadioGroup
     private lateinit var spuntaAdatta: CheckBox
-    private lateinit var campiOverlay: List<TextInputEditText>
+    private lateinit var widgets: MutableList<Widget>
+    private lateinit var boxWidget: LinearLayout
+    private lateinit var campiScene: List<TextInputEditText>
     private lateinit var spuntaProva: CheckBox
     private lateinit var spuntaSeguiRegia: CheckBox
-    private lateinit var campoZoom: TextInputEditText
     private lateinit var spuntaRegia: CheckBox
     private lateinit var campoEmail: TextInputEditText
     private lateinit var campoPassword: TextInputEditText
@@ -210,34 +212,109 @@ class ImpostazioniActivity : AppCompatActivity() {
     }
 
     private fun pannelloOverlay(): View {
-        campiOverlay = List(2) { TextInputEditText(this) }
+        widgets = Scene.carica(pref)
+        boxWidget = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val nomi = Scene.nomi(pref)
+        campiScene = List(2) { i -> TextInputEditText(this).apply { setText(nomi[i]) } }
         spuntaSeguiRegia = CheckBox(this).apply {
             text = "Segui la gara aperta in regia (consigliato)"; isChecked = pref.getBoolean("seguiRegia", true)
         }
         spuntaProva = CheckBox(this).apply {
             text = "Segui le gare di prova (aggiunge &prova)"; isChecked = pref.getBoolean("prova", false)
         }
-        campoZoom = TextInputEditText(this)
-        fun pagina(i: Int, titolo: String, nota: String) = scheda(titolo,
-            nota(nota),
-            campo(campiOverlay[i], "Indirizzo (vuoto = nessuna pagina)", pref.getString(CHIAVI_OVERLAY[i], OVERLAY_PREDEFINITI[i]),
-                tipo = InputType.TYPE_TEXT_VARIATION_URI),
-            riga(
-                bottone("Predefinito") { campiOverlay[i].setText(OVERLAY_PREDEFINITI[i]) },
-                bottone("📋 Incolla") { incolla(campiOverlay[i]) },
-                bottone("✖ Svuota") { campiOverlay[i].setText("") },
-            ),
-        )
+        disegnaWidget()
         return pannello(
-            scheda("Gare seguite", spuntaSeguiRegia, nota("Acceso: gli overlay mostrano la gara aperta nel pannello 📺 Onda della regia " +
-                    "(anche se non è in diretta o è di prova). Spento, o senza regia: la gara in diretta, come prima."), spuntaProva,
+            scheda("Scene",
+                nota("Il pulsante 🏷 alterna le due scene (pressione lunga = overlay spento); dalla regia lo fa il tasto V, N spegne."),
+                campo(campiScene[0], "Nome della Scena 1", nomi[0]),
+                campo(campiScene[1], "Nome della Scena 2", nomi[1])),
+            scheda("Widget",
+                nota("Pagine web con sfondo trasparente, ognuna nel suo riquadro. Lo stesso indirizzo si può aggiungere più volte " +
+                        "con nomi, posizioni e misure diverse. Le spunte dicono in quale scena compare; l'ultimo dell'elenco sta sopra."),
+                boxWidget,
+                bottone("+ Aggiungi widget") { finestraWidget(null) }),
+            scheda("Gare seguite (pagine di Pallino Live)", spuntaSeguiRegia, nota("Acceso: i widget di Pallino Live mostrano la gara aperta nel pannello 📺 Onda della regia " +
+                    "(anche se non è in diretta o è di prova). Spento, o senza regia: la gara in diretta."), spuntaProva,
                 nota("Acceso per le prove con una gara segnata come prova. “Avvia diretta” dalla regia lo imposta da solo.")),
-            pagina(0, "Fascia in basso", "Il mini-overlay del sito con l'incontro in corso."),
-            pagina(1, "Riepilogo a tutto schermo", "Compare al posto della fascia con il tasto V del pannello Onda."),
-            scheda("Dimensione",
-                campo(campoZoom, "Zoom %", pref.getInt("zoomOverlay", 100).toString(), tipo = 0, numero = true),
-                nota("100 = come la sorgente Browser 1280×720 di OBS. Salvando, le pagine si ricaricano.")),
         )
+    }
+
+    /** Ridisegna l'elenco dei widget (scheda Overlay). */
+    private fun disegnaWidget() {
+        boxWidget.removeAllViews()
+        if (widgets.isEmpty()) boxWidget.addView(nota("Nessun widget: l'overlay resta vuoto."))
+        val nomi = campiScene.map { it.text.toString().trim() }.mapIndexed { i, n -> n.ifBlank { "Scena ${i + 1}" } }
+        widgets.forEachIndexed { i, w ->
+            boxWidget.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, px(8), 0, px(8))
+                addView(TextView(context).apply { text = w.nome.ifBlank { "(senza nome)" }; textSize = 15f; setTypeface(typeface, Typeface.BOLD) })
+                addView(nota(w.url.ifBlank { "(nessun indirizzo)" } + " · " +
+                        String.format(java.util.Locale.ITALY, "%d×%d%% · zoom %d%%", Math.round(w.l * 100), Math.round(w.a * 100), w.zoom)).apply { maxLines = 2 })
+                addView(riga(
+                    CheckBox(context).apply { text = nomi[0]; isChecked = w.inScena(1); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 1 else w.scene and 2 } },
+                    CheckBox(context).apply { text = nomi[1]; isChecked = w.inScena(2); setOnCheckedChangeListener { _, on -> w.scene = if (on) w.scene or 2 else w.scene and 1 } },
+                ))
+                addView(riga(
+                    bottone("✎ Modifica") { finestraWidget(w) },
+                    bottone("📐 Posiziona") { salvaTutto(); setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_POSIZIONA, w.id)); finish() },
+                ))
+                addView(riga(
+                    bottone("⧉ Duplica") {
+                        val c = w.copy(id = Scene.nuovoId(), nome = w.nome + " (copia)")
+                        widgets.add(i + 1, c); disegnaWidget()
+                    },
+                    bottone("▲") { if (i > 0) { widgets.add(i - 1, widgets.removeAt(i)); disegnaWidget() } },
+                    bottone("▼") { if (i < widgets.size - 1) { widgets.add(i + 1, widgets.removeAt(i)); disegnaWidget() } },
+                    bottone("🗑") {
+                        androidx.appcompat.app.AlertDialog.Builder(this@ImpostazioniActivity)
+                            .setMessage("Eliminare il widget “${w.nome}”?")
+                            .setPositiveButton("Elimina") { _, _ -> widgets.remove(w); disegnaWidget() }
+                            .setNegativeButton("Annulla", null).show()
+                    },
+                ))
+            })
+        }
+    }
+
+    /** Finestra per aggiungere (w = null) o modificare un widget: nome, indirizzo, zoom. Un widget nuovo va subito nell'editor di posizione. */
+    private fun finestraWidget(w: Widget?) {
+        val campoNome = TextInputEditText(this)
+        val campoUrl = TextInputEditText(this)
+        val campoZoom = TextInputEditText(this)
+        val corpo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(20), px(8), px(20), 0)
+            addView(campo(campoNome, "Nome (es. Logo sponsor)", w?.nome ?: ""))
+            addView(campo(campoUrl, "Indirizzo della pagina o dell'immagine", w?.url ?: "", tipo = InputType.TYPE_TEXT_VARIATION_URI))
+            addView(riga(bottone("📋 Incolla") { incolla(campoUrl) }))
+            addView(nota("Pagine pronte di Pallino Live:"))
+            Scene.PRONTI.forEach { (nome, url) ->
+                addView(bottone(nome) { campoUrl.setText(url); if (campoNome.text.isNullOrBlank()) campoNome.setText(nome.substringBefore(" (")) })
+            }
+            addView(campo(campoZoom, "Zoom % (100 = come OBS 1280×720)", (w?.zoom ?: 100).toString(), numero = true))
+            addView(nota("Un indirizzo che finisce con .png, .jpg, .svg… viene mostrato come immagine che riempie il riquadro."))
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(if (w == null) "Nuovo widget" else "Modifica widget")
+            .setView(ScrollView(this).apply { addView(corpo) })
+            .setPositiveButton(if (w == null) "Aggiungi e posiziona" else "OK") { _, _ ->
+                val nome = campoNome.text.toString().trim().ifBlank { "Widget ${widgets.size + 1}" }
+                val url = campoUrl.text.toString().trim()
+                val zoom = campoZoom.text.toString().toIntOrNull()?.coerceIn(10, 400) ?: 100
+                if (w == null) {
+                    val nuovo = Widget(Scene.nuovoId(), nome, url, zoom = zoom, scene = 3)
+                    widgets.add(nuovo)
+                    salvaTutto()
+                    setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_POSIZIONA, nuovo.id))
+                    finish()
+                } else {
+                    w.nome = nome; w.url = url; w.zoom = zoom
+                    disegnaWidget()
+                }
+            }
+            .setNegativeButton("Annulla", null)
+            .show()
     }
 
     private fun pannelloRegia(): View {
@@ -281,6 +358,14 @@ class ImpostazioniActivity : AppCompatActivity() {
     // ---------------- Salvataggio ----------------
 
     private fun salva() {
+        salvaTutto()
+        setResult(Activity.RESULT_OK)
+        finish()
+    }
+
+    /** Scrive tutte le impostazioni (anche prima di uscire per posizionare un widget). */
+    private fun salvaTutto() {
+        Scene.salva(pref, widgets)
         val qualita = QUALITA.getOrNull(gruppoQualita.checkedRadioButtonId - 1000)?.first ?: (pref.getString("qualita", "720") ?: "720")
         pref.edit()
             .putString("fbToken", campoToken.text.toString().trim())
@@ -288,18 +373,15 @@ class ImpostazioniActivity : AppCompatActivity() {
             .putString("chiave", campoChiave.text.toString().trim())
             .putString("qualita", qualita)
             .putBoolean("adatta", spuntaAdatta.isChecked)
-            .putString(CHIAVI_OVERLAY[0], campiOverlay[0].text.toString().trim())
-            .putString(CHIAVI_OVERLAY[1], campiOverlay[1].text.toString().trim())
+            .putString("scena1", campiScene[0].text.toString().trim())
+            .putString("scena2", campiScene[1].text.toString().trim())
             .putBoolean("prova", spuntaProva.isChecked)
             .putBoolean("seguiRegia", spuntaSeguiRegia.isChecked)
-            .putInt("zoomOverlay", campoZoom.text.toString().toIntOrNull()?.coerceIn(10, 400) ?: 100)
             .putBoolean("telecomando", spuntaRegia.isChecked)
             .putString("email", campoEmail.text.toString().trim())
             .putString("password", campoPassword.text.toString())
             .putInt("risparmio", campoRisparmio.text.toString().toIntOrNull()?.coerceIn(0, 3600) ?: 30)
             .apply()
-        setResult(Activity.RESULT_OK)
-        finish()
     }
 
     // ---------------- Token di Facebook ----------------
