@@ -2,12 +2,18 @@
 
 App per trasmettere dalla fotocamera del telefono a YouTube, Facebook o RTMP, senza pubblicità né watermark, con pagine web
 come overlay; da sola o comandata dalla regia di Pallino Live. Si installa a mano (APK da Releases), non passa dal Play Store.
-**Manuale d'uso**: https://pallinolive.github.io/manuale-cam.html (file `manuale-cam.html` nel repository del sito, pallinolive/pallinolive.github.io).
+**Manuale d'uso**: https://live.pallino.org/manuale-cam.html (file `manuale-cam.html` nel repository del sito, pallinolive/pallinolive.github.io).
 Questo README è la documentazione tecnica e la storia delle versioni.
 
 **Stato**: 09/11/2026 progetto creato in `C:\Android\B2PCamera` sul PC personale, build riuscita, provata sul telefono:
 anteprima e comandi funzionano. Manca la prova di una diretta vera.
 (Il primo download di Gradle era fallito con un errore 504 temporaneo: basta rifare il Sync.)
+
+## Novità della 26.17.4 (14/12/2026) – live.pallino.org e nuovo database
+- Pagine di Pallino Live (widget pronti, manuale, privacy, sito) su **https://live.pallino.org/** al posto di pallinolive.github.io;
+  all'apertura i widget salvati con il vecchio indirizzo vengono aggiornati da soli. `&fisso` vale per entrambi gli indirizzi.
+- Collegamento con la regia sul nuovo progetto Firebase **pallino-live** (database e chiave API nuovi): in ⚙ → Regia
+  l'utente del telefono resta `telefono@pallinolive.com`, con la password scelta nel nuovo progetto.
 
 ## Novità della 26.17.3 (12/12/2026) – posizione a parole
 - ⚙ → Overlay: sotto ogni widget la posizione a parole ("Alto a destra · zoom 80%"), oppure "Riquadro libero, 30% × 15% del video".

@@ -157,8 +157,8 @@ class MainActivity : AppCompatActivity(), ConnectChecker {
     private var overlayAttivo = false
 
     // --- Collegamento con la regia (database Firebase del sito) ---
-    private val indirizzoDb = "https://eg-biliardo-live-default-rtdb.europe-west1.firebasedatabase.app"
-    private val apiKey = "AIzaSyA-dQjwGq_btLA0r5kWGiGyRDFP_5RghRw"   // la stessa del sito: è pubblica per natura
+    private val indirizzoDb = "https://pallino-live-default-rtdb.europe-west1.firebasedatabase.app"
+    private val apiKey = "AIzaSyB8NizEaF3oUuiAiAJskRrO9vtB9yWwrUU"   // la stessa del sito: è pubblica per natura
     private var telecomando: Telecomando? = null
     private var invio: InvioRegia? = null
     private var regiaCollegata = false

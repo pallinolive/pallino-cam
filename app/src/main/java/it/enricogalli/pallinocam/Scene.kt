@@ -63,9 +63,9 @@ object Scene {
 
     /** Pagine pronte di Pallino Live: nome → indirizzo ({gara} = gara seguita, se no la gara in diretta). */
     val PRONTI: List<Pair<String, String>> = listOf(
-        "Fascia (Pallino Live)" to "https://pallinolive.github.io/?overlay&mini&live",
-        "Riepilogo (Pallino Live)" to "https://pallinolive.github.io/?overlay&riepilogo&live",
-        "Tabellone completo (Pallino Live)" to "https://pallinolive.github.io/?overlay&live",
+        "Fascia (Pallino Live)" to "https://live.pallino.org/?overlay&mini&live",
+        "Riepilogo (Pallino Live)" to "https://live.pallino.org/?overlay&riepilogo&live",
+        "Tabellone completo (Pallino Live)" to "https://live.pallino.org/?overlay&live",
     )
 
     fun nuovoId(): String = "w" + System.currentTimeMillis().toString(36) + (0..999).random().toString(36)
@@ -86,7 +86,8 @@ object Scene {
             return elenco
         }
         return try {
-            val a = JSONArray(testo)
+            // 26.17.4: le pagine di Pallino Live passano da pallinolive.github.io a live.pallino.org
+            val a = JSONArray(testo.replace("https://pallinolive.github.io/", "https://live.pallino.org/"))
             MutableList(a.length()) { Widget.da(a.getJSONObject(it)) }.filter { it.id.isNotBlank() }.toMutableList()
         } catch (e: Exception) { mutableListOf() }
     }
@@ -117,7 +118,7 @@ object Scene {
         u = if (gara.isNotBlank()) u.replace("{gara}", Uri.encode(gara)) else u.replace("gara={gara}", "live").replace("{gara}", "")
         if (gara.isNotBlank() && LIVE.containsMatchIn(u)) u = u.replace(LIVE, "$1gara=" + Uri.encode(gara))
         else if (prova && LIVE.containsMatchIn(u) && !u.contains("prova")) u += "&prova"
-        if (u.contains("pallinolive.github.io") && Regex("[?&]overlay(?=&|$)").containsMatchIn(u) && !u.contains("fisso")) u += "&fisso"
+        if ((u.contains("live.pallino.org") || u.contains("pallinolive.github.io")) && Regex("[?&]overlay(?=&|$)").containsMatchIn(u) && !u.contains("fisso")) u += "&fisso"
         return u
     }
 

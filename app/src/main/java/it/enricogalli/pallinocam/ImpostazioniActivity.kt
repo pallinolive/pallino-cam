@@ -44,15 +44,15 @@ class ImpostazioniActivity : AppCompatActivity() {
         /** Indirizzi predefiniti delle due pagine dell'overlay (fascia e riepilogo), usati anche dalla ripresa. */
         val CHIAVI_OVERLAY = arrayOf("overlay", "overlay2")
         val OVERLAY_PREDEFINITI = arrayOf(
-            "https://pallinolive.github.io/?overlay&mini&live",
-            "https://pallinolive.github.io/?overlay&riepilogo&live"
+            "https://live.pallino.org/?overlay&mini&live",
+            "https://live.pallino.org/?overlay&riepilogo&live"
         )
         const val EXTRA_POSIZIONA = "posiziona"   // al ritorno: id del widget da sistemare nell'editor sopra l'anteprima
         const val EXTRA_SCHEDA = "scheda"   // scheda da aprire: 0 Diretta, 1 Video, 2 Overlay, 3 Regia, 4 Schermo, 5 Info
         private val SCHEDE = listOf("Diretta", "Video", "Overlay", "Regia", "Schermo", "Info")
-        private const val MANUALE = "https://pallinolive.github.io/manuale-cam.html"
-        private const val PRIVACY = "https://pallinolive.github.io/privacy.html"
-        private const val SITO = "https://pallinolive.github.io/"
+        private const val MANUALE = "https://live.pallino.org/manuale-cam.html"
+        private const val PRIVACY = "https://live.pallino.org/privacy.html"
+        private const val SITO = "https://live.pallino.org/"
         private const val EMAIL = "e.galli76@gmail.com"
         private val QUALITA = listOf(
             "540" to "540p · 1,2 Mbit/s – rete debole",
